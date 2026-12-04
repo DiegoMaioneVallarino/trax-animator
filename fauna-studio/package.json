@@ -1,0 +1,11 @@
+{
+  "name": "fauna-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/direction.test.mjs tests/cinema.test.mjs tests/story-routes.test.mjs",
+    "dev": "node scripts/dev.mjs",
+    "build": "node scripts/build-worker.mjs",
+    "build:offline": "node scripts/build-offline.mjs"
+  }
+}

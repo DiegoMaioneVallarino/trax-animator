@@ -1,0 +1,8 @@
+.env
+.env.*
+node_modules/
+dist/server/
+dist/.openai/
+out/
+
+.fauna-data/

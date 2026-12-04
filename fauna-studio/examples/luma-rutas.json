@@ -1,0 +1,266 @@
+{
+  "version": 2,
+  "title": "Luma ante la tormenta",
+  "scenes": [
+    {
+      "sceneId": "cruce",
+      "narration": "Luma cruza el pantano con su compañero. Un trueno sacude el agua y aparecen destellos en la otra orilla.",
+      "name": "Un ruido en el pantano",
+      "duration": 5,
+      "background": "swamp",
+      "animals": [
+        {
+          "id": "rock-moss",
+          "actorId": "roca",
+          "assetId": "rock-moss",
+          "x": 720,
+          "y": 406,
+          "scale": 1.5,
+          "animation": "idle",
+          "flip": false
+        },
+        {
+          "id": "axolotl",
+          "actorId": "luma",
+          "assetId": "axolotl",
+          "x": 240,
+          "y": 406,
+          "scale": 0.95,
+          "animation": "idle",
+          "flip": false,
+          "actions": [
+            {
+              "type": "move",
+              "start": 0,
+              "length": 3.5,
+              "x": 520,
+              "y": 405
+            }
+          ]
+        },
+        {
+          "id": "axolotl",
+          "actorId": "companero",
+          "assetId": "axolotl",
+          "x": 156,
+          "y": 465,
+          "scale": 0.68,
+          "animation": "idle",
+          "flip": true,
+          "actions": [
+            {
+              "type": "move",
+              "start": 0.5,
+              "length": 3.8,
+              "x": 360,
+              "y": 461
+            }
+          ]
+        }
+      ],
+      "camera": {
+        "mode": "push",
+        "zoom": 1.18
+      },
+      "captions": [
+        {
+          "start": 0,
+          "stop": 2.6,
+          "text": "Luma y su compañero cruzan el pantano."
+        },
+        {
+          "start": 2.6,
+          "stop": 5,
+          "text": "Un trueno sacude el agua."
+        }
+      ],
+      "sounds": [
+        {
+          "type": "thunder",
+          "at": 3.2
+        }
+      ],
+      "weather": {
+        "start": "clear",
+        "end": "storm",
+        "intensity": 47,
+        "transition": 68
+      },
+      "choices": [
+        {
+          "label": "Refugiarse detrás de la roca",
+          "target": "refugio"
+        },
+        {
+          "label": "Seguir los destellos",
+          "target": "destellos"
+        }
+      ]
+    },
+    {
+      "sceneId": "refugio",
+      "narration": "Luma se queda junto a su compañero hasta que deja de llover.",
+      "name": "A salvo bajo la lluvia",
+      "duration": 5,
+      "background": "swamp",
+      "animals": [
+        {
+          "id": "rock-moss",
+          "actorId": "roca",
+          "assetId": "rock-moss",
+          "x": 645,
+          "y": 408,
+          "scale": 1.66,
+          "animation": "idle",
+          "flip": false
+        },
+        {
+          "id": "axolotl",
+          "actorId": "luma",
+          "assetId": "axolotl",
+          "x": 425,
+          "y": 414,
+          "scale": 0.95,
+          "animation": "idle",
+          "flip": false,
+          "actions": [
+            {
+              "type": "behind",
+              "start": 0,
+              "length": 0.2,
+              "target": "roca"
+            },
+            {
+              "type": "move",
+              "start": 0.2,
+              "length": 1.6,
+              "x": 638,
+              "y": 409
+            },
+            {
+              "type": "move",
+              "start": 3.5,
+              "length": 1.5,
+              "x": 760,
+              "y": 414
+            }
+          ]
+        },
+        {
+          "id": "axolotl",
+          "actorId": "companero",
+          "assetId": "axolotl",
+          "x": 322,
+          "y": 448,
+          "scale": 0.68,
+          "animation": "idle",
+          "flip": true,
+          "actions": [
+            {
+              "type": "move",
+              "start": 0,
+              "length": 1.8,
+              "x": 505,
+              "y": 455
+            }
+          ]
+        }
+      ],
+      "camera": {
+        "mode": "push",
+        "zoom": 1.26
+      },
+      "captions": [
+        {
+          "start": 1,
+          "stop": 4.9,
+          "text": "Se quedan juntos hasta que pasa la lluvia."
+        }
+      ],
+      "weather": {
+        "start": "rain",
+        "end": "clear",
+        "intensity": 57,
+        "transition": 72
+      },
+      "ending": true
+    },
+    {
+      "sceneId": "destellos",
+      "narration": "Luma sigue los destellos hasta un claro. Las luciérnagas iluminan el camino de regreso.",
+      "name": "El claro de las luciérnagas",
+      "duration": 5,
+      "background": "night",
+      "animals": [
+        {
+          "id": "axolotl",
+          "actorId": "luma",
+          "assetId": "axolotl",
+          "x": 245,
+          "y": 439,
+          "scale": 0.95,
+          "animation": "idle",
+          "flip": false,
+          "actions": [
+            {
+              "type": "move",
+              "start": 0,
+              "length": 3.3,
+              "x": 718,
+              "y": 439
+            }
+          ]
+        },
+        {
+          "id": "axolotl",
+          "actorId": "companero",
+          "assetId": "axolotl",
+          "x": 126,
+          "y": 487,
+          "scale": 0.68,
+          "animation": "idle",
+          "flip": true,
+          "actions": [
+            {
+              "type": "move",
+              "start": 0.4,
+              "length": 3.5,
+              "x": 546,
+              "y": 487
+            }
+          ]
+        }
+      ],
+      "camera": {
+        "mode": "follow",
+        "zoom": 1.2,
+        "target": "luma"
+      },
+      "captions": [
+        {
+          "start": 0.3,
+          "stop": 2.5,
+          "text": "Luma sigue los destellos hasta el claro."
+        },
+        {
+          "start": 2.5,
+          "stop": 4.9,
+          "text": "Las luciérnagas iluminan el camino de regreso."
+        }
+      ],
+      "sounds": [
+        {
+          "type": "bell",
+          "at": 3.3
+        }
+      ],
+      "particles": [
+        {
+          "type": "fireflies",
+          "density": 55
+        }
+      ],
+      "ending": true
+    }
+  ]
+}

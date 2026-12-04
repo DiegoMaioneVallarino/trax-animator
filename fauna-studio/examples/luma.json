@@ -1,0 +1,134 @@
+{
+  "version": 2,
+  "title": "Luma y la tormenta",
+  "scenes": [
+    {
+      "sceneId": "refugio",
+      "narration": "Luma cruza el pantano. Su compañero la sigue. Cuando arrecia la lluvia, Luma se esconde detrás de la roca y vuelve a asomarse.",
+      "name": "El refugio",
+      "duration": 7,
+      "background": "swamp",
+      "animals": [
+        {
+          "id": "rock-moss",
+          "actorId": "refugio",
+          "assetId": "rock-moss",
+          "x": 625,
+          "y": 408,
+          "scale": 1.8,
+          "animation": "idle",
+          "flip": false
+        },
+        {
+          "id": "axolotl",
+          "actorId": "luma",
+          "assetId": "axolotl",
+          "x": 187,
+          "y": 391,
+          "scale": 0.77,
+          "animation": "idle",
+          "flip": false,
+          "actions": [
+            {
+              "type": "move",
+              "start": 0,
+              "length": 2,
+              "x": 474,
+              "y": 396
+            },
+            {
+              "type": "wait",
+              "start": 2,
+              "length": 1
+            },
+            {
+              "type": "behind",
+              "start": 3,
+              "length": 0.25,
+              "target": "refugio"
+            },
+            {
+              "type": "approach",
+              "start": 3.25,
+              "length": 1,
+              "target": "refugio"
+            },
+            {
+              "type": "wait",
+              "start": 4.25,
+              "length": 1.5
+            },
+            {
+              "type": "move",
+              "start": 5.75,
+              "length": 1.25,
+              "x": 741,
+              "y": 395
+            }
+          ]
+        },
+        {
+          "id": "axolotl",
+          "actorId": "companero",
+          "assetId": "axolotl",
+          "x": 140,
+          "y": 460,
+          "scale": 0.62,
+          "animation": "idle",
+          "flip": false,
+          "actions": [
+            {
+              "type": "move",
+              "start": 1,
+              "length": 3,
+              "x": 464,
+              "y": 449
+            }
+          ]
+        }
+      ],
+      "camera": {
+        "mode": "push",
+        "zoom": 1.35
+      },
+      "captions": [
+        {
+          "start": 0,
+          "stop": 2,
+          "text": "Luma cruza el pantano."
+        },
+        {
+          "start": 2,
+          "stop": 3.25,
+          "text": "Su compañero la sigue."
+        },
+        {
+          "start": 3.25,
+          "stop": 5.75,
+          "text": "Luma se esconde cuando arrecia la lluvia."
+        },
+        {
+          "start": 5.75,
+          "stop": 7,
+          "text": "Y vuelve a asomarse."
+        }
+      ],
+      "sounds": [
+        {
+          "type": "water",
+          "at": 0.6
+        },
+        {
+          "type": "thunder",
+          "at": 3
+        }
+      ],
+      "weather": {
+        "start": "clear",
+        "end": "storm",
+        "intensity": 58,
+        "transition": 49
+      }
+    }
+  ]
+}
