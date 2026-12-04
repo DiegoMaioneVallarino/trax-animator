@@ -1,3 +1,5 @@
+const backgrounds = ['savanna', 'forest', 'ocean', 'abyss', 'cosmos', 'arctic', 'volcanic', 'desert', 'night']
+const animations = ['idle', 'walk', 'bounce', 'fly', 'swim', 'float', 'orbit', 'roll']
 const kindLabels = {
   animal: 'animal',
   flower: 'flor',
@@ -49,21 +51,13 @@ function actionSchema(catalog, options) {
   return { anyOf: variants }
 }
 
-function projectSchema(catalog, { actionOptions, animationOptions, backgroundOptions, filterOptions, transitionOptions, weatherOptions, particleOptions, maxParticleLayers }) {
-  const cue = (types, fields = {}) => schemaObject({
-    type: { type:'string', enum:types }, start:{type:'number',minimum:0}, length:{type:'number',minimum:0.001}, ...fields,
-  })
+function projectSchema(catalog, { actionOptions, filterOptions, transitionOptions, weatherOptions, particleOptions, maxParticleLayers }) {
   const figure = schemaObject({
-    actorId:{type:'string'},
-    actions:{type:'array',maxItems:64,items:{anyOf:[
-      cue(['wait','turn','hide','show']),cue(['approach','behind'],{target:{type:'string'}}),
-      cue(['move'],{x:{type:'number',minimum:0,maximum:960},y:{type:'number',minimum:0,maximum:540}}),
-    ]}},
     id: { type: 'string', enum: catalog.map(({ id }) => id) },
     x: { type: 'number', minimum: 0, maximum: 960 },
     y: { type: 'number', minimum: 0, maximum: 540 },
     scale: { type: 'number', minimum: 0.15, maximum: 3 },
-    animation: { type: 'string', enum: animationOptions.map(({ id }) => id) },
+    animation: { type: 'string', enum: animations },
     flip: { type: 'boolean' },
     action: actionSchema(catalog, actionOptions),
   })
@@ -87,12 +81,9 @@ function projectSchema(catalog, { actionOptions, animationOptions, backgroundOpt
     duration: { type: 'number', minimum: 0.25, maximum: 3 },
   })
   const scene = schemaObject({
-    camera:schemaObject({mode:{type:'string',enum:['fixed','push','follow']},zoom:{type:'number',minimum:1,maximum:4},target:{type:['string','null']}}),
-    sounds:{type:'array',maxItems:64,items:schemaObject({type:{type:'string',enum:['thunder','bell','water']},at:{type:'number',minimum:0}})},
-    sceneId:{type:'string'}, narration:{type:'string'}, castingNote:{type:'string'},
     name: { type: 'string' },
     duration: { type: 'number', minimum: 0.5, maximum: 60 },
-    background: { type: 'string', enum: backgroundOptions.map(({ id }) => id) },
+    background: { type: 'string', enum: backgrounds },
     lighting: { type: 'integer', minimum: 0, maximum: 100 },
     weather,
     filter,
@@ -106,7 +97,7 @@ function projectSchema(catalog, { actionOptions, animationOptions, backgroundOpt
   })
 }
 
-function instructionsFor(catalog, { actionOptions, animationOptions, backgroundOptions, filterOptions, transitionOptions, weatherOptions, particleOptions, maxParticleLayers }) {
+function instructionsFor(catalog, { actionOptions, filterOptions, transitionOptions, weatherOptions, particleOptions, maxParticleLayers }) {
   const figures = catalog.map(({ id, name, kind, aliases }) => ({
     id,
     name,
@@ -116,21 +107,16 @@ function instructionsFor(catalog, { actionOptions, animationOptions, backgroundO
   const optionsText = options => options.map(({ id, name }) => `${id} (${name})`).join(', ')
   return `Eres guionista de Fauna Studio, un editor de animaciones vectoriales 2D de animales, personajes, plantas, paisajes, herramientas, vehículos e instrumentos. Convierte el guion del usuario en un proyecto completo y coherente para el reproductor. Escribe sus títulos en el mismo idioma del usuario. Respeta la cantidad de escenas que pide y, si no indica cantidad, usa entre 2 y 4 escenas. La duración está en segundos.
 
-Dirige la cámara con fixed (zoom 1 para plano general), push o follow. Si eliges follow, target es el actorId seguido, en los demás modos usa null. Coloca solo los efectos sonoros pertinentes (thunder, bell, water) en segundos locales dentro de la duración. También puedes usar sounds vacío. Devuelve un sceneId único y el fragmento de narración de cada toma en narration. Usa castingNote para indicar toda sustitución de un recurso solicitado o una cadena vacía. Cada aparición tiene actorId: conserva el mismo actorId para el mismo individuo y el mismo recurso en todas las tomas. Usa identificadores ASCII que comiencen con letra. actions es una pista ordenada de eventos sin solapamientos en segundos locales (start y length positivos, start admite cero). Su final debe caber en la duración. Usa move hasta x,y; approach hasta la posición inicial de target; behind para pasar detrás de target; wait, turn, hide o show. target es otro actorId de la misma toma. Con pista, el desplazamiento sigue exclusivamente los eventos. Con actions vacío se usa animation. Interpreta las acciones en la secuencia de la narración.
-
 El lienzo mide 960 por 540 píxeles. x e y representan el centro inferior de cada figura y el origen queda arriba a la izquierda. El tamaño base es 200 por 160 píxeles. scale=1 es tamaño base. Distribuye las figuras para que sus siluetas se distingan. flip=true refleja horizontalmente una figura. El campo animals contiene todos los elementos vectoriales de la escena, incluidos personajes, plantas, rocas y objetos. Coloca primero los elementos del fondo y después los protagonistas y el primer plano.
 
-Elige el fondo según el guion. Estos son todos los fondos disponibles:
-${backgroundOptions.map(({ id, name, description, placement }) => `- ${id} (${name}): ${description} Posición de referencia: y=${placement.y}; movimiento sugerido: ${placement.animation}.`).join('\n')}
-
-Para algunos entornos aplica además lo siguiente:
+Elige el fondo según el guion:
 - ocean (Bajo el agua) para arrecifes y aguas iluminadas. Usa swim para nadar y float para deriva suave. Coloca las figuras entre y=245 e y=390.
 - abyss (Abismo marino) para aguas profundas y bioluminiscencia. Usa swim o float con las figuras entre y=245 e y=390.
 - cosmos (Cosmos) para el espacio, con float para ingravidez u orbit para trayectorias elípticas. Coloca las figuras entre y=220 e y=360. Cuando el guion sea educativo, trata a los animales en el espacio como figuras de una visualización.
 - arctic (Polar) para hielo y auroras y volcanic (Volcánico) para paisajes de lava. Sitúa a los animales terrestres entre y=400 e y=475 y a los voladores entre y=220 e y=350.
 - savanna (Sabana), forest (Bosque), desert (Desierto) y night (Noche) para escenas terrestres. Usa y entre 410 y 485 para figuras en el suelo.
 
-Deja un margen horizontal para el movimiento. Para una figura que nade, vuele u orbite, prefiere x entre 240 y 720 y scale entre 0.7 y 1.45. Los movimientos válidos son ${optionsText(animationOptions)}.
+Deja un margen horizontal para el movimiento. Para una figura que nade, vuele u orbite, prefiere x entre 240 y 720 y scale entre 0.7 y 1.45. Los movimientos válidos son idle (reposo), walk (caminar), bounce (saltar), fly (volar), swim (nadar), float (flotar), orbit (orbitar) y roll (rodar).
 
 Coloca árboles, rocas, flores terrestres y objetos fijos junto al suelo con idle, generalmente entre y=425 e y=495. El nenúfar puede aparecer sobre el agua con idle o float. Si el guion pide polinización, sitúa los insectos voladores a la altura de las flores sin taparlas. Usa walk para personajes que se desplacen por tierra, float para personajes en ingravidez y fly u orbit para naves en vuelo.
 

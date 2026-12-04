@@ -1,6 +1,5 @@
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { extname } from 'node:path'
-import { animationOptions, backgroundOptions } from '../dist/engine.mjs'
 import { actionOptions } from '../dist/actions.mjs'
 import { assetKind, catalog } from '../dist/catalog.mjs'
 import { maxParticleLayers, particleOptions } from '../dist/particles.mjs'
@@ -50,8 +49,6 @@ const figureMetadata = catalog.map(asset => ({
 const optionMetadata = options => options.map(({ id, name }) => ({ id, name }))
 const sceneMetadata = {
   actionOptions,
-  animationOptions,
-  backgroundOptions: backgroundOptions.map(({ id, name, description, placement }) => ({ id, name, description, placement })),
   filterOptions: optionMetadata(filterOptions),
   maxParticleLayers,
   particleOptions: optionMetadata(particleOptions),

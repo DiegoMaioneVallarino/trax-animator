@@ -1,12 +1,8 @@
-import { narrate } from './voice.mjs'
-import { bodyOf,json } from './cinema-api.mjs'
-import { projectService } from './projects.mjs'
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { resolve, sep } from 'node:path'
 import { Readable } from 'node:stream'
 import { fileURLToPath } from 'node:url'
-import { animationOptions, backgroundOptions } from '../dist/engine.mjs'
 import { actionOptions } from '../dist/actions.mjs'
 import { assetKind, catalog } from '../dist/catalog.mjs'
 import { maxParticleLayers, particleOptions } from '../dist/particles.mjs'
@@ -20,13 +16,10 @@ const figureMetadata = catalog.map(asset => ({
   id: asset.id, name: asset.name, kind: assetKind(asset), aliases: asset.aliases,
 }))
 const sceneOptions = {
-  actionOptions,
-  animationOptions, backgroundOptions, filterOptions, maxParticleLayers, particleOptions, transitionOptions, weatherOptions,
+  actionOptions, filterOptions, maxParticleLayers, particleOptions, transitionOptions, weatherOptions,
 }
 const portIndex = process.argv.indexOf('--port')
 const port = Number(portIndex >= 0 ? process.argv[portIndex + 1] : process.env.PORT ?? 3000)
-
-const projects = projectService(process.env.FAUNA_DATA_DIR ?? resolve(directory,'../.fauna-data'),catalog)
 
 createServer(async (incoming, outgoing) => {
   try {
@@ -46,17 +39,7 @@ createServer(async (incoming, outgoing) => {
       }
     }
     const worker = createWorker({ assets, catalog: figureMetadata, sceneOptions })
-    const external = path.startsWith('/api/v1/projects')
-    const editorEnv = process.env.FAUNA_API_TOKEN ? { ...process.env, OPENAI_API_KEY:'' } : process.env
-    async function voice(){
-      try{
-        const params=await bodyOf(request,16000);
-        return json(await narrate(params.text,params.apiKey||editorEnv.OPENAI_API_KEY));
-      }catch(e){return json({error:e.message},422);}
-    }
-    const response = path==='/api/voice' && method==='POST' ? await voice() : external
-      ? await projects(request, process.env, internal => worker.fetch(internal, process.env))
-      : await worker.fetch(request, editorEnv)
+    const response = await worker.fetch(request, process.env)
     outgoing.writeHead(response.status, Object.fromEntries(response.headers))
     if (response.body) Readable.fromWeb(response.body).pipe(outgoing)
     else outgoing.end()
