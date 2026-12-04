@@ -1,6 +1,6 @@
 import {PublicBoard} from './PublicBoard'
 import type {Publication} from './public'
-import {Execution} from './Execution'
+import {Execution} from './ExecutionView'
 import {useState} from 'react'
 import type {LibraryEntry} from '../library/index'
 import {instruments,instrumentLabels,createMission} from './mission'

@@ -1,0 +1,9 @@
+import {useState} from 'react'
+import {filterEvents,exportTimeline} from './timeline'
+import type {ResearchEvent} from './timeline'
+export function Timeline({events}:{events:ResearchEvent[]}){
+ const [area,A]=useState(''),[query,Q]=useState(''),[selected,S]=useState<number|null>(null),[page,P]=useState(0)
+ const filtered=filterEvents(events,area,query),active=events.find(e=>e.id===selected),p=Math.min(page,Math.max(0,Math.ceil(filtered.length/50)-1))
+ function download(){const url=URL.createObjectURL(new Blob([exportTimeline(events)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='research-timeline.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+ return <div className="content research-history"><label>RASTRO / {events.length} EVENTOS</label><div className="execution-actions"><button onClick={download}>Exportar rastro JSON</button><input aria-label="Buscar eventos" placeholder="Buscar eventos" value={query} onChange={e=>{Q(e.target.value);P(0)}}/></div><div className="execution-actions">{['',...new Set(events.map(e=>e.area))].map(a=><button key={a} aria-pressed={area===a} onClick={()=>{A(a);P(0)}}>{a||'Todos'}</button>)}</div><div className="research-rail">{filtered.slice(p*50,p*50+50).map(e=><button key={e.id} aria-pressed={selected===e.id} onClick={()=>S(e.id)}><small>{String(e.id).padStart(4,'0')} · {e.at.slice(11,19)} UTC · {e.area}</small><strong>{e.message}</strong></button>)}</div><div className="execution-actions"><button disabled={!p} onClick={()=>P(p-1)}>Anterior</button><small>{filtered.length} eventos · página {p+1}</small><button disabled={(p+1)*50>=filtered.length} onClick={()=>P(p+1)}>Siguiente</button></div>{active&&<div className="mission-scope"><label>EVENTO {active.id}</label><p>{active.message}</p><small>{active.at} · {active.area}</small></div>}<small>Registro de acciones, no reproducción de estados ni certificado formal.</small></div>
+}

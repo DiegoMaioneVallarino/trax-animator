@@ -1,7 +1,7 @@
 import {useRef,useState} from 'react'
 import {Sweep} from '../mesa/Sweep'
 import {Tension} from '../mesa/Tension'
-import {Fit} from '../mesa/Fit'
+import {Fit} from '../mesa/FitView'
 import {entities} from '../../design/grammar'
 type Event = {at:number;action:string;detail:string}
 export function UserLab(){

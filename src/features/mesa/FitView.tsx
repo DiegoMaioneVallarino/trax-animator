@@ -1,0 +1,14 @@
+import {useState,useRef} from 'react'
+import {createPortal} from 'react-dom'
+import {pieces,assess} from './fit'
+import type {Piece} from './fit'
+import type {Entity} from '../../design/grammar'
+export function Fit({goal,hypotheses,onCommit,onPlacement}:{goal:Entity;hypotheses:Entity[];onCommit:(id:string,n:number)=>void;onPlacement?:(piece:Piece|null)=>void}){
+ const [active,setActive]=useState<Piece|null>(null),[placed,setPlaced]=useState<Piece|null>(null),[point,setPoint]=useState<{x:number;y:number}|null>(null),[near,setNear]=useState(false)
+ const target=useRef<HTMLDivElement>(null);const pointer=useRef<number|null>(null)
+ const available=hypotheses.map(h=>h.text.split(' : ')[0]);const result=active?assess(active,goal.text,available):null
+ function commit(p:Piece){if(assess(p,goal.text,available).compatible){setPlaced(p);onPlacement?.(p);onCommit('Encajar '+p.id,assess(p,goal.text,available).missing.length)}setActive(null);setPoint(null);setNear(false)}
+ function inside(x:number,y:number){const r=target.current?.getBoundingClientRect();return !!r&&x>=r.left-12&&x<=r.right+12&&y>=r.top-12&&y<=r.bottom+12}
+ function cancel(){pointer.current=null;setActive(null);setPoint(null);setNear(false)}
+ return <div className="fit-lab"><small>PIEZAS DE REFERENCIA · NO VERIFICADAS</small><div className="fit-pieces">{pieces.map(p=><button key={p.id} className="fit-piece" onPointerDown={e=>{if(e.button!==0)return;e.stopPropagation();pointer.current=e.pointerId;e.currentTarget.setPointerCapture(e.pointerId);setActive(p);setPoint({x:e.clientX,y:e.clientY})}} onPointerMove={e=>{if(pointer.current!==e.pointerId)return;setPoint({x:e.clientX,y:e.clientY});setNear(inside(e.clientX,e.clientY))}} onPointerUp={e=>{if(pointer.current!==e.pointerId)return;pointer.current=null;if(inside(e.clientX,e.clientY))commit(p);else cancel()}} onPointerCancel={cancel} onLostPointerCapture={()=>{if(pointer.current!==null)cancel()}} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setActive(p);setNear(true)}if(e.key==='Escape')cancel()}}>{p.label}</button>)}</div><div ref={target} className={'fit-target '+(near?(result?.compatible?'fit-compatible':'fit-mismatch'):'')}><small>OBJETIVO</small><strong>{goal.text}</strong>{near&&result&&<small>{result.compatible?'Coincidencia de referencia':'No coincide'}{result.missing.length?' · faltan '+result.missing.join(', '):''}</small>}{active&&near&&!point&&<button onClick={()=>commit(active)}>Intentar encaje</button>}{placed&&<><code>{placed.label}</code><small>{assess(placed,goal.text,available).missing.length?'Objetivos pendientes: '+assess(placed,goal.text,available).missing.join(', '):'Candidato · sin comprobar en Lean'}</small><button onClick={()=>{setPlaced(null);onPlacement?.(null)}}>Retirar pieza</button></>}</div>{active&&point&&createPortal(<div className="fit-ghost" style={{left:point.x,top:point.y}}>{active.label}</div>,document.body)}</div>
+}
