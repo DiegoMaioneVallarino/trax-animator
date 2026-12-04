@@ -1,0 +1,5 @@
+import type {Publication} from './public'
+import {instrumentLabels} from './mission'
+export function PublicBoard({items,onAdopt,onWithdraw}:{items:Publication[];onAdopt:(p:Publication)=>void;onWithdraw:(id:string)=>void}){
+ return <section className="mission-scope"><label>TABLERO COLECTIVO / SIMULACIÓN LOCAL · {items.filter(p=>p.status==='open').length} abiertas</label>{!items.length&&<p>Publica una misión de la cola para explorar el flujo colectivo.</p>}{items.map(p=><div className="mission-scope" key={p.id}><strong>{p.mission.scope.length} declaraciones · {p.status==='open'?'Disponible':'Retirada'}</strong><small>{p.publishedAt} · investigador local</small><p>{p.mission.instruments.map(t=>instrumentLabels[t]).join(' → ')}</p><details><summary>Territorio y procedencia</summary>{p.mission.scope.map(e=><p key={e.id}>{e.name} · {e.file}:{e.start}</p>)}</details><button disabled={p.status!=='open'} onClick={()=>onAdopt(p)}>Retomar como misión independiente</button><button disabled={p.status!=='open'} onClick={()=>onWithdraw(p.id)}>Retirar publicación</button></div>)}</section>
+}

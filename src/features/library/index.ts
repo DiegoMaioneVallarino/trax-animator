@@ -1,0 +1,4 @@
+import {scan} from '../cartography/scan'
+export type LibraryEntry={id:string;name:string;kind:string;file:string;start:number;end:number;code:string[];fingerprint:string;tokens:string[]}
+export function indexSource(file:string,source:string):LibraryEntry[]{const lines=source.split(/\r?\n/);return scan(source).map(d=>{const code=lines.slice(d.start-1,d.end);const text=code.join('\n');const fingerprint=(text.match(/[≤≥=+*→∀∃<>]/gu)??[]).join(' ');const tokens=[...new Set((text.toLowerCase().match(/[\p{L}\p{N}_]+/gu)??[]))];return {...d,id:`${file}:${d.start}`,file,code,fingerprint,tokens}})}
+export function searchIndex(entries:LibraryEntry[],query:string,kind:string,pattern:string){const words=query.toLowerCase().trim().split(/\s+/).filter(Boolean);return entries.filter(e=>(!kind||e.kind===kind)&&(!pattern||e.fingerprint.includes(pattern))&&words.every(w=>e.name.toLowerCase().includes(w)||e.file.toLowerCase().includes(w)||e.tokens.some(t=>t.includes(w))))}

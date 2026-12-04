@@ -1,0 +1,7 @@
+import http from 'node:http';
+import {spawn} from 'node:child_process';
+import {resolve} from 'node:path';
+const cwd=resolve(process.argv[2]||'.');
+const port=4317;
+function run(args){return new Promise((resolve,reject)=>{const p=spawn('lake',args,{cwd,shell:process.platform==='win32',windowsHide:true});let out='',err='';const timer=setTimeout(()=>{p.kill();reject(new Error('Tiempo de espera agotado'))},120000);p.stdout.on('data',d=>out+=d);p.stderr.on('data',d=>err+=d);p.on('error',e=>{clearTimeout(timer);reject(e)});p.on('close',code=>{clearTimeout(timer);resolve({code,out,err})})})}
+const server=http.createServer(async(req,res)=>{const origin=req.headers.origin;if(origin&&/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin))res.setHeader('Access-Control-Allow-Origin',origin);res.setHeader('Content-Type','application/json');const send=(status,data)=>{res.writeHead(status);res.end(JSON.stringify(data))};if(req.method!=='GET')return send(405,{error:'Método no permitido'});try{if(req.url==='/health'){const r=await run(['env','lean','--version']);return send(r.code===0?200:503,{version:r.out.trim(),error:r.err})}if(req.url==='/inspect'){const r=await run(['env','lean','GodelsEyeBridge.lean']);return send(r.code===0?200:422,{...r,verified:r.code===0})}send(404,{error:'Ruta desconocida'})}catch(e){send(503,{error:String(e)})}});server.listen(port,'127.0.0.1',()=>console.log(`Lean bridge: http://127.0.0.1:${port} | ${cwd}`));

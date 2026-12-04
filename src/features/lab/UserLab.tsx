@@ -1,0 +1,14 @@
+import {useRef,useState} from 'react'
+import {Sweep} from '../mesa/Sweep'
+import {Tension} from '../mesa/Tension'
+import {Fit} from '../mesa/Fit'
+import {entities} from '../../design/grammar'
+type Event = {at:number;action:string;detail:string}
+export function UserLab(){
+ const [mode,setMode]=useState<'sweep'|'tension'|'fit'>('sweep'),[events,setEvents]=useState<Event[]>([]),[run,setRun]=useState(0),[playing,setPlaying]=useState<number|null>(null)
+ const start=useRef(performance.now());const es=entities['03'];const hypotheses=es.filter(e=>e.kind==='hypothesis'),lemma=es.find(e=>e.kind==='lemma')!,goal=es.find(e=>e.kind==='goal')!
+ function log(action:string,detail:string){setEvents(old=>[...old,{at:Math.round(performance.now()-start.current),action,detail}]);setPlaying(null)}
+ function reset(){start.current=performance.now();setEvents([]);setPlaying(null);setRun(n=>n+1)}
+ function save(){const url=URL.createObjectURL(new Blob([JSON.stringify({version:'0.14',fixture:'03',events},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='flowfeel-session.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+ return <section className="user-lab"><label>FLOWFEEL / LABORATORIO DE INTERACCIÓN</label><h2>Experimentación gestual</h2><small>Entorno aislado · fragmento de referencia · no modifica la Mesa</small><div className="fragment-modes">{(['sweep','tension','fit'] as const).map((m,i)=><button key={m} aria-pressed={mode===m} onClick={()=>{setMode(m);log('Cambiar instrumento',m)}}>{['Barrer','Tensar / Desprender','Encajar'][i]}</button>)}</div><div className="user-lab-stage" key={run+mode}>{mode==='sweep'?<Sweep source={<pre>{'theorem cota_suma_dos\n  (hx : x ≤ M) (hy : y ≤ N) :\n  x + y ≤ M + N := by\n  exact add_le_add hx hy'}</pre>} layer={<div className="proof-structure">{hypotheses.map(h=><div key={h.id}>{h.text}</div>)}<div>↓ {lemma.text} ↓</div><div>{goal.text}</div></div>} onCommit={n=>log('Barrer',n+'%')}/>:mode==='tension'?<Tension hypotheses={hypotheses} lemma={lemma} goal={goal} onCommit={(id,n)=>log('Tensar',id+' · '+n+' usos')} onDetach={(id,n)=>log('Desprender',id+' · '+n+' afectados')}/>:<Fit hypotheses={hypotheses} goal={goal} onCommit={(id,n)=>log('Encajar',id+' · '+n+' premisas pendientes')} onPlacement={p=>{if(!p)log('Retirar','Pieza retirada')}}/>}</div><div className="fragment-modes"><button onClick={reset}>Nueva sesión</button><button disabled={!events.length} onClick={save}>Exportar sesión</button></div><label>RASTRO · {events.length} eventos confirmados</label><div className="lab-events">{events.map((e,i)=><button key={i} aria-pressed={playing===i} onClick={()=>setPlaying(i)}>{(e.at/1000).toFixed(2)}s · {e.action} · {e.detail}</button>)}</div>{playing!==null&&events[playing]&&<p>Evento seleccionado: {events[playing].action} — {events[playing].detail}</p>}</section>
+}

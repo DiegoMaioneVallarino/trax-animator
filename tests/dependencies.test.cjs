@@ -1,0 +1,2 @@
+const assert=require('node:assert/strict');const {distances,fixtureEdges}=require(process.argv[2]);
+const edges=fixtureEdges(['h','k'],'l','g',false);const d=distances(edges,'h');assert.equal(d.get('h:use:0'),1);assert.equal(d.get('l'),2);assert.equal(d.get('g'),3);assert.equal(d.has('k'),false);assert.equal(distances([...edges,{from:'g',to:'h'}],'h').size,4);assert.equal(distances(fixtureEdges(['h'],'l','g',true),'h').size,5);console.log('dependency tests passed');

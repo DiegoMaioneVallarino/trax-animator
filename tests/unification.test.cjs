@@ -1,0 +1,2 @@
+const assert=require('node:assert/strict');const {generalize}=require(process.argv[2]);
+let r=generalize('x+x ≤ M+M','a+b ≤ B+C');assert.equal(r.pattern,'(P1 + P2) ≤ (P3 + P4)');assert.deepEqual(r.leftEqualities,['P1 = P2','P3 = P4']);assert.deepEqual(r.rightEqualities,[]);assert.equal(generalize('x+x ≤ M+M','a+a ≤ B+B').slots.length,2);assert.equal(generalize('x * y ≤ M','a ≤ B'),null);assert.equal(generalize('x+ ≤ M','a ≤ B'),null);assert.equal(generalize('x+1 ≤ M','a+1 ≤ B').pattern,'(P1 + 1) ≤ P2');console.log('unification PASS');
